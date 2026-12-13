@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Job radar</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+<style>
+:root {
+  --bg: #FFFFFF; --ink: #000000; --ink-2: #4d4d4d; --ink-3: #757575;
+  --line: #e5e5e5; --line-2: #cccccc; --surface: #f1f1f1;
+  --pm: #CC480F; --uxr: #5B7C83; --ph: #8FC3CE; --up: #FFB340;
+  --light: "Dovre Social Light", Arial, sans-serif;
+  --medium: "Dovre Social Medium", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000; --ink: #FFFFFF; --ink-2: #cccccc; --ink-3: #999999;
+    --line: #333333; --line-2: #4d4d4d; --surface: #1a1a1a;
+    --uxr: #7FA0A7;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body {
+  font-family: var(--light); font-weight: normal; font-size: 15px; line-height: 1.5;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+}
+h1, h2, h3, strong, b, button, input, select { font-weight: normal; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+button {
+  font: inherit; font-size: 13px; color: var(--ink); background: none;
+  border: 1px solid var(--line-2); border-radius: 2px; padding: 4px 10px; cursor: pointer;
+}
+button:hover { border-color: var(--ink); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 40px 32px 80px; }
+header.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+.sub { color: var(--ink-2); margin: 6px 0 0; max-width: 62ch; }
+.status { color: var(--ink-3); font-size: 13px; text-align: right; }
+.status .stale { color: var(--pm); }
+
+.bar { display: flex; gap: 12px 24px; align-items: center; flex-wrap: wrap; margin: 36px 0 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.bar input[type=search] {
+  font: inherit; color: var(--ink); background: var(--bg); flex: 1 1 260px; min-width: 0;
+  border: 0; border-bottom: 1px solid var(--line-2); padding: 6px 0; font-size: 15px; border-radius: 0;
+}
+.bar input[type=search]:focus { outline: none; border-bottom-color: var(--ink); }
+.seg { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); }
+
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; }
+aside { font-size: 13px; }
+aside .group { margin-bottom: 28px; }
+aside h2 { font-size: 13px; color: var(--ink-3); margin: 0 0 8px; }
+aside label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; color: var(--ink-2); }
+aside label:hover { color: var(--ink); }
+aside .count { margin-left: auto; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+aside input[type=checkbox], aside input[type=radio] { accent-color: var(--ink); margin: 0; }
+aside input[type=number] {
+  font: inherit; color: var(--ink); background: var(--bg); width: 100%;
+  border: 1px solid var(--line-2); border-radius: 2px; padding: 4px 6px;
+}
+.swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+aside a { display: block; padding: 3px 0; color: var(--ink-2); text-decoration: none; }
+aside a:hover { color: var(--ink); text-decoration: underline; }
+.clear { margin-top: 4px; }
+.filters-toggle { display: none; }
+
+.list { list-style: none; margin: 0; padding: 0; }
+.job { position: relative; padding: 18px 0 18px 20px; border-bottom: 1px solid var(--line); }
+.job::before { content: ""; position: absolute; left: 0; top: 20px; bottom: 20px; width: 3px; background: var(--role, var(--line-2)); }
+.job.hidden-job { opacity: .5; }
+.job-head { display: flex; gap: 24px; align-items: baseline; justify-content: space-between; }
+.job h3 { font-size: 17px; line-height: 1.35; margin: 0; }
+.job h3 a { text-decoration: none; }
+.job h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.new { font-size: 13px; color: var(--pm); margin-left: 8px; white-space: nowrap; }
+.match { display: flex; align-items: center; gap: 8px; flex: none; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.trace { width: 96px; height: 1px; background: var(--line); position: relative; }
+.trace span { position: absolute; left: 0; top: -1px; height: 3px; background: var(--ink); }
+.meta { color: var(--ink-2); font-size: 13px; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.meta .role { display: inline-flex; align-items: center; gap: 6px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag { font-size: 13px; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 1px 10px; line-height: 1.6; }
+.tag.degree { border-color: var(--ink-2); color: var(--ink); }
+.actions { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.details { margin-top: 12px; color: var(--ink-2); font-size: 13px; max-width: 75ch; }
+.details[hidden] { display: none; }
+
+.empty { padding: 48px 0; color: var(--ink-2); max-width: 60ch; }
+.empty h3 { font-size: 17px; color: var(--ink); margin: 0 0 6px; }
+
+footer.sources { margin-top: 56px; font-size: 13px; color: var(--ink-3); }
+footer.sources summary { cursor: pointer; }
+footer.sources table { border-collapse: collapse; margin-top: 12px; width: 100%; }
+footer.sources td { padding: 4px 16px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.scroll { overflow-x: auto; }
+
+@media (max-width: 820px) {
+  .wrap { padding: 24px 18px 64px; }
+  .layout { grid-template-columns: 1fr; gap: 16px; }
+  .filters-toggle { display: inline-block; }
+  aside[data-open="false"] { display: none; }
+  .status { text-align: left; }
+  .job-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Job radar</h1>
+      <p class="sub" id="summary">Product, research, public health and planning roles in the NYC area and remote.</p>
+    </div>
+    <div class="status" aria-live="polite">
+      <div id="updated">Loading…</div>
+      <button id="reload" type="button" style="margin-top:6px">Check for updates</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <input type="search" id="q" placeholder="Search titles, companies, descriptions" aria-label="Search jobs">
+    <div class="seg" role="group" aria-label="Sort">
+      Sort
+      <button type="button" data-sort="match" aria-pressed="true">Best match</button>
+      <button type="button" data-sort="newest" aria-pressed="false">Newest</button>
+      <button type="button" data-sort="salary" aria-pressed="false">Salary</button>
+    </div>
+    <div class="seg" role="group" aria-label="Show">
+      Show
+      <button type="button" data-view="all" aria-pressed="true">All</button>
+      <button type="button" data-view="new" aria-pressed="false">New today</button>
+      <button type="button" data-view="saved" aria-pressed="false">Saved</button>
+      <button type="button" data-view="applied" aria-pressed="false">Applied</button>
+      <button type="button" data-view="hidden" aria-pressed="false">Hidden</button>
+    </div>
+    <button type="button" class="filters-toggle" id="filtersToggle" aria-expanded="false" aria-controls="filters">Filters</button>
+  </div>
+
+  <div class="layout">
+    <aside id="filters" data-open="false" aria-label="Filters">
+      <div class="group"><h2>Role</h2><div id="f-role"></div></div>
+      <div class="group"><h2>Work mode</h2><div id="f-mode"></div></div>
+      <div class="group"><h2>Seniority</h2><div id="f-seniority"></div></div>
+      <div class="group"><h2>Sector</h2><div id="f-sector"></div></div>
+      <div class="group"><h2>Degree match</h2><div id="f-degree"></div></div>
+      <div class="group"><h2>Posted within</h2><div id="f-age"></div></div>
+      <div class="group">
+        <h2>Salary</h2>
+        <label><input type="checkbox" id="f-salary-listed"> Salary listed only</label>
+        <label for="f-salary-min" style="display:block;margin-top:6px">Minimum (USD per year)</label>
+        <input type="number" id="f-salary-min" min="0" step="5000" placeholder="No minimum">
+      </div>
+      <div class="group"><button type="button" class="clear" id="clear">Clear filters</button></div>
+      <div class="group"><h2>Also check</h2><div id="links"></div></div>
+    </aside>
+
+    <main>
+      <ul class="list" id="list" aria-label="Job posts"></ul>
+      <div id="empty" class="empty" hidden></div>
+      <footer class="sources">
+        <details>
+          <summary id="sourcesSummary">Sources</summary>
+          <div class="scroll"><table><tbody id="sourcesBody"></tbody></table></div>
+        </details>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var ROLE_COLOR = { pm: "var(--pm)", uxr: "var(--uxr)", ph: "var(--ph)", up: "var(--up)" };
+  var AGES = [["any", "Any time"], ["1", "24 hours"], ["3", "3 days"], ["7", "7 days"], ["30", "30 days"]];
+  var STORE_KEY = "jobradar:v1";
+
+  var data = null;
+  var state = { q: "", sort: "match", view: "all", role: {}, mode: {}, seniority: {}, sector: {}, degree: {}, age: "any", listed: false, min: null, open: {} };
+  var marks = loadMarks();
+
+  function loadMarks() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function saveMarks() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(marks)); } catch (e) { /* storage unavailable: marks last for this visit */ }
+  }
+
+  function el(tag, attrs, text) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) { if (k === "class") n.className = attrs[k]; else n.setAttribute(k, attrs[k]); }
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function safeUrl(u) { return typeof u === "string" && u.indexOf("https://") === 0 ? u : null; }
+
+  function ago(iso) {
+    if (!iso) return "";
+    var mins = Math.round((Date.now() - Date.parse(iso)) / 60000);
+    if (mins < 1) return "just now";
+    if (mins < 60) return mins + " min ago";
+    var h = Math.round(mins / 60);
+    if (h < 24) return h + "h ago";
+    var d = Math.round(h / 24);
+    return d === 1 ? "yesterday" : d + " days ago";
+  }
+  function money(n) { return "$" + Math.round(n / 1000) + "k"; }
+  function salaryText(j) {
+    if (!j.salary_min && !j.salary_max) return "";
+    var s = j.salary_min && j.salary_max && j.salary_max !== j.salary_min
+      ? money(j.salary_min) + "–" + money(j.salary_max)
+      : money(j.salary_min || j.salary_max);
+    return j.salary_estimated ? s + " (estimated)" : s;
+  }
+  function postedAt(j) { return j.posted || j.first_seen; }
+  function isNew(j) { return j.first_seen && Date.now() - Date.parse(j.first_seen) < 864e5; }
+
+  // ---------- filtering
+  function passes(j, skip) {
+    var m = marks[j.id];
+    if (state.view === "all" && m === "hidden") return false;
+    if (state.view === "new" && (!isNew(j) || m === "hidden")) return false;
+    if (state.view === "saved" && m !== "saved") return false;
+    if (state.view === "applied" && m !== "applied") return false;
+    if (state.view === "hidden" && m !== "hidden") return false;
+    if (skip !== "role" && anyOn(state.role) && !state.role[j.role]) return false;
+    if (skip !== "mode" && anyOn(state.mode) && !state.mode[j.mode || "Unknown"]) return false;
+    if (skip !== "seniority" && anyOn(state.seniority) && !state.seniority[j.seniority]) return false;
+    if (skip !== "sector" && anyOn(state.sector) && !j.sectors.some(function (s) { return state.sector[s]; })) return false;
+    if (skip !== "degree" && anyOn(state.degree) && !j.degree_tags.some(function (s) { return state.degree[s]; })) return false;
+    if (state.age !== "any") {
+      var t = Date.parse(postedAt(j));
+      if (!t || Date.now() - t > Number(state.age) * 864e5) return false;
+    }
+    if (state.listed && !j.salary_min && !j.salary_max) return false;
+    if (state.min && (j.salary_max || j.salary_min) && (j.salary_max || j.salary_min) < state.min) return false;
+    if (state.q) {
+      var hay = (j.title + " " + j.company + " " + j.location + " " + j.snippet + " " + j.sectors.join(" ") + " " + j.degree_tags.join(" ")).toLowerCase();
+      var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+      for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) === -1) return false;
+    }
+    return true;
+  }
+  function anyOn(o) { for (var k in o) if (o[k]) return true; return false; }
+
+  function sorted(list) {
+    var s = list.slice();
+    if (state.sort === "newest") s.sort(function (a, b) { return Date.parse(postedAt(b)) - Date.parse(postedAt(a)); });
+    else if (state.sort === "salary") s.sort(function (a, b) { return (b.salary_max || b.salary_min || 0) - (a.salary_max || a.salary_min || 0); });
+    else s.sort(function (a, b) { return b.score - a.score || Date.parse(postedAt(b)) - Date.parse(postedAt(a)); });
+    return s;
+  }
+
+  // ---------- facets
+  function facet(containerId, key, values, getter, swatch) {
+    var box = document.getElementById(containerId);
+    box.textContent = "";
+    values.forEach(function (v) {
+      var value = v[0], label = v[1];
+      var n = data.jobs.filter(function (j) { return passes(j, key) && getter(j, value); }).length;
+      var lab = el("label");
+      var cb = el("input", { type: "checkbox" });
+      cb.checked = !!state[key][value];
+      cb.addEventListener("change", function () { state[key][value] = cb.checked; render(); });
+      lab.appendChild(cb);
+      if (swatch) { var sw = el("span", { class: "swatch", "aria-hidden": "true" }); sw.style.background = ROLE_COLOR[value] || "var(--line-2)"; lab.appendChild(sw); }
+      lab.appendChild(el("span", null, label));
+      lab.appendChild(el("span", { class: "count" }, String(n)));
+      box.appendChild(lab);
+    });
+  }
+  function uniq(arr) { return Array.from(new Set(arr)).sort(); }
+
+  function renderFacets() {
+    var roles = (data.role_families || []).map(function (r) { return [r.key, r.label]; });
+    facet("f-role", "role", roles, function (j, v) { return j.role === v; }, true);
+    facet("f-mode", "mode", [["Remote", "Remote"], ["Hybrid", "Hybrid"], ["Onsite", "Onsite"], ["Unknown", "Not stated"]], function (j, v) { return (j.mode || "Unknown") === v; });
+    var lv = (data.include_seniority || []).map(function (s) { return [s, s === "Mid" ? "Mid-level" : s.replace("/", " / ")]; });
+    facet("f-seniority", "seniority", lv, function (j, v) { return j.seniority === v; });
+    var sectors = uniq([].concat.apply([], data.jobs.map(function (j) { return j.sectors; })));
+    facet("f-sector", "sector", sectors.map(function (s) { return [s, s]; }), function (j, v) { return j.sectors.indexOf(v) > -1; });
+    var degrees = uniq([].concat.apply([], data.jobs.map(function (j) { return j.degree_tags; })));
+    facet("f-degree", "degree", degrees.map(function (s) { return [s, s]; }), function (j, v) { return j.degree_tags.indexOf(v) > -1; });
+
+    var ageBox = document.getElementById("f-age");
+    ageBox.textContent = "";
+    AGES.forEach(function (a) {
+      var lab = el("label");
+      var r = el("input", { type: "radio", name: "age", value: a[0] });
+      r.checked = state.age === a[0];
+      r.addEventListener("change", function () { state.age = a[0]; render(); });
+      lab.appendChild(r); lab.appendChild(el("span", null, a[1]));
+      ageBox.appendChild(lab);
+    });
+  }
+
+  // ---------- list
+  function jobRow(j) {
+    var li = el("li", { class: "job" + (marks[j.id] === "hidden" ? " hidden-job" : "") });
+    li.style.setProperty("--role", ROLE_COLOR[j.role] || "var(--line-2)");
+
+    var head = el("div", { class: "job-head" });
+    var h = el("h3");
+    var url = safeUrl(j.url);
+    var a = url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, j.title) : el("span", null, j.title);
+    h.appendChild(a);
+    if (isNew(j)) h.appendChild(el("span", { class: "new" }, "New"));
+    head.appendChild(h);
+
+    var match = el("div", { class: "match", title: "Match score: role priority, sector and degree fit" });
+    var tr = el("div", { class: "trace", "aria-hidden": "true" });
+    var bar = el("span"); bar.style.width = Math.max(4, Math.min(100, j.score)) + "%";
+    tr.appendChild(bar); match.appendChild(tr);
+    match.appendChild(el("span", null, j.score + "% match"));
+    head.appendChild(match);
+    li.appendChild(head);
+
+    var meta = el("div", { class: "meta" });
+    meta.appendChild(el("span", null, j.company));
+    if (j.location) meta.appendChild(el("span", null, j.location.length > 70 ? j.location.slice(0, 70) + "…" : j.location));
+    if (j.mode && (j.location || "").toLowerCase().indexOf(j.mode.toLowerCase()) === -1) meta.appendChild(el("span", null, j.mode));
+    var sal = salaryText(j); if (sal) meta.appendChild(el("span", null, sal));
+    meta.appendChild(el("span", null, "Posted " + ago(postedAt(j))));
+    li.appendChild(meta);
+
+    var tags = el("div", { class: "tags" });
+    var roleTag = el("span", { class: "tag" }, j.role_label); tags.appendChild(roleTag);
+    (j.other_roles || []).forEach(function (r) { tags.appendChild(el("span", { class: "tag" }, r)); });
+    tags.appendChild(el("span", { class: "tag" }, j.seniority === "Mid" ? "Mid-level" : j.seniority.replace("/", " / ")));
+    j.sectors.forEach(function (s) { tags.appendChild(el("span", { class: "tag" }, s)); });
+    j.degree_tags.forEach(function (s) { tags.appendChild(el("span", { class: "tag degree" }, s)); });
+    tags.appendChild(el("span", { class: "tag" }, j.source));
+    li.appendChild(tags);
+
+    var actions = el("div", { class: "actions" });
+    [["saved", "Save", "Saved"], ["applied", "Mark applied", "Applied"], ["hidden", "Hide", "Hidden"]].forEach(function (b) {
+      var on = marks[j.id] === b[0];
+      var btn = el("button", { type: "button", "aria-pressed": on ? "true" : "false" }, on ? b[2] : b[1]);
+      btn.addEventListener("click", function () {
+        if (marks[j.id] === b[0]) delete marks[j.id]; else marks[j.id] = b[0];
+        saveMarks(); render();
+      });
+      actions.appendChild(btn);
+    });
+    var det = el("div", { class: "details", id: "d-" + j.id });
+    var open = !!state.open[j.id];
+    det.hidden = !open;
+    det.appendChild(el("p", { style: "margin:0" }, j.snippet || "No description provided."));
+    if (j.ref) det.appendChild(el("p", { style: "margin:8px 0 0" }, "On cityjobs.nyc.gov, search for Job ID " + j.ref + "."));
+    var tog = el("button", { type: "button", "aria-expanded": open ? "true" : "false", "aria-controls": "d-" + j.id }, open ? "Hide details" : "Details");
+    tog.addEventListener("click", function () {
+      state.open[j.id] = !state.open[j.id];
+      det.hidden = !state.open[j.id];
+      tog.setAttribute("aria-expanded", state.open[j.id] ? "true" : "false");
+      tog.textContent = state.open[j.id] ? "Hide details" : "Details";
+    });
+    actions.appendChild(tog);
+    li.appendChild(actions);
+    li.appendChild(det);
+    return li;
+  }
+
+  function renderList() {
+    var list = document.getElementById("list");
+    var empty = document.getElementById("empty");
+    list.textContent = ""; empty.textContent = "";
+    if (!data.generated_at) {
+      empty.hidden = false;
+      empty.appendChild(el("h3", null, "The first update hasn’t run yet"));
+      empty.appendChild(el("p", null, "In your GitHub repository, open Actions, choose “Update jobs”, then “Run workflow”. Jobs appear here a minute or two later, and then every hour."));
+      return;
+    }
+    var shown = sorted(data.jobs.filter(function (j) { return passes(j); }));
+    if (!shown.length) {
+      empty.hidden = false;
+      var msg = { saved: "Nothing saved yet. Use Save on any role to keep it here.", applied: "No roles marked as applied yet.", hidden: "No hidden roles.", "new": "No new roles in the last 24 hours match these filters." }[state.view];
+      empty.appendChild(el("h3", null, msg ? msg : "No roles match these filters"));
+      var c = el("button", { type: "button" }, "Clear filters");
+      c.addEventListener("click", clearFilters);
+      empty.appendChild(c);
+      return;
+    }
+    empty.hidden = true;
+    var frag = document.createDocumentFragment();
+    shown.forEach(function (j) { frag.appendChild(jobRow(j)); });
+    list.appendChild(frag);
+  }
+
+  function renderHeader() {
+    var upd = document.getElementById("updated");
+    upd.textContent = "";
+    if (!data.generated_at) { upd.textContent = "Waiting for the first update"; return; }
+    var mins = (Date.now() - Date.parse(data.generated_at)) / 60000;
+    var span = el("span", mins > 150 ? { class: "stale" } : null, "Updated " + ago(data.generated_at));
+    upd.appendChild(span);
+    if (mins > 150) upd.appendChild(el("div", null, "Hourly updates may have stopped. Check Actions in GitHub."));
+    var visible = data.jobs.filter(function (j) { return marks[j.id] !== "hidden"; });
+    var fresh = visible.filter(isNew).length;
+    document.getElementById("summary").textContent =
+      visible.length + " open roles in product, research, public health and planning, NYC area and remote" +
+      (fresh ? ". " + fresh + " new in the last 24 hours." : ".");
+  }
+
+  function renderSources() {
+    var body = document.getElementById("sourcesBody");
+    body.textContent = "";
+    var src = data.sources || [];
+    var bad = src.filter(function (s) { return !s.ok && !s.skipped; }).length;
+    document.getElementById("sourcesSummary").textContent = "Sources: " + src.length + " checked" + (bad ? ", " + bad + " with errors" : "");
+    src.forEach(function (s) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, s.label));
+      tr.appendChild(el("td", null, s.ok ? s.matched + " matched of " + s.fetched : (s.skipped ? "Off" : "Error")));
+      tr.appendChild(el("td", null, s.error ? s.error.replace(/^skipped: /, "") : ""));
+      body.appendChild(tr);
+    });
+    var links = document.getElementById("links");
+    links.textContent = "";
+    (data.saved_search_links || []).forEach(function (l) {
+      var u = safeUrl(l.url); if (!u) return;
+      links.appendChild(el("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, l.label));
+    });
+  }
+
+  function render() {
+    if (!data) return;
+    renderHeader(); renderFacets(); renderList();
+  }
+
+  function clearFilters() {
+    state.q = ""; document.getElementById("q").value = "";
+    state.role = {}; state.mode = {}; state.seniority = {}; state.sector = {}; state.degree = {};
+    state.age = "any"; state.listed = false; state.min = null; state.view = "all";
+    document.getElementById("f-salary-listed").checked = false;
+    document.getElementById("f-salary-min").value = "";
+    setPressed("view", "all");
+    render();
+  }
+  function setPressed(attr, val) {
+    document.querySelectorAll("[data-" + attr + "]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-" + attr) === val ? "true" : "false");
+    });
+  }
+
+  // ---------- load
+  var lastGenerated = null;
+  function load(manual) {
+    var btn = document.getElementById("reload");
+    if (manual) btn.textContent = "Checking…";
+    return fetch("jobs.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) {
+        d.jobs = d.jobs || [];
+        var changed = d.generated_at !== lastGenerated;
+        lastGenerated = d.generated_at; data = d;
+        if (changed || manual) { renderSources(); render(); }
+        else renderHeader();
+        if (manual) btn.textContent = changed ? "Updated" : "Already up to date";
+        setTimeout(function () { btn.textContent = "Check for updates"; }, 2500);
+      })
+      .catch(function (e) {
+        document.getElementById("updated").textContent = "Couldn’t load jobs.json (" + e.message + "). Refresh the page to try again.";
+        btn.textContent = "Check for updates";
+      });
+  }
+
+  document.getElementById("q").addEventListener("input", function (e) { state.q = e.target.value.trim(); render(); });
+  document.querySelectorAll("[data-sort]").forEach(function (b) {
+    b.addEventListener("click", function () { state.sort = b.getAttribute("data-sort"); setPressed("sort", state.sort); render(); });
+  });
+  document.querySelectorAll("[data-view]").forEach(function (b) {
+    b.addEventListener("click", function () { state.view = b.getAttribute("data-view"); setPressed("view", state.view); render(); });
+  });
+  document.getElementById("f-salary-listed").addEventListener("change", function (e) { state.listed = e.target.checked; render(); });
+  document.getElementById("f-salary-min").addEventListener("input", function (e) { var v = Number(e.target.value); state.min = v > 0 ? v : null; render(); });
+  document.getElementById("clear").addEventListener("click", clearFilters);
+  document.getElementById("reload").addEventListener("click", function () { load(true); });
+  var ft = document.getElementById("filtersToggle");
+  ft.addEventListener("click", function () {
+    var aside = document.getElementById("filters");
+    var open = aside.getAttribute("data-open") !== "true";
+    aside.setAttribute("data-open", open ? "true" : "false");
+    ft.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
+  load(false);
+  setInterval(function () { if (document.visibilityState === "visible") load(false); }, 10 * 60 * 1000);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") load(false); });
+})();
+</script>
+</body>
+</html>

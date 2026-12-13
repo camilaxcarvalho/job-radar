@@ -1,0 +1,108 @@
+{
+  "_readme": "Edit this file to tune what the app finds. Patterns are case-insensitive regular expressions. Changes take effect on the next hourly run.",
+
+  "max_age_days": 30,
+  "include_seniority": ["Mid", "Senior/Lead"],
+  "description_snippet_chars": 700,
+
+  "role_families": [
+    {
+      "key": "pm",
+      "label": "Product management",
+      "weight": 40,
+      "title": ["product manager", "product owner", "product lead", "lead,? product", "product management", "product strategist"],
+      "exclude_title": ["product marketing", "engineer", "designer", "sales"]
+    },
+    {
+      "key": "uxr",
+      "label": "UX research",
+      "weight": 32,
+      "title": ["ux research", "user research", "design research", "\\buxr\\b", "experience research", "mixed[- ]methods research", "qualitative research", "quantitative ux", "quant ux", "usability research", "research scientist,? (ux|user)"],
+      "exclude_title": ["engineer"]
+    },
+    {
+      "key": "ph",
+      "label": "Public health",
+      "weight": 24,
+      "title": ["public health", "health equity", "epidemiolog", "population health", "community health", "health policy", "health program", "health promotion", "health services research", "social determinants", "health researcher"],
+      "title_with_context": [
+        {"title": "program (manager|director|lead)|program officer|policy (analyst|manager|advisor)|research manager", "context": "public health|population health|community health|health equity|medicaid|social determinants|epidemiolog"}
+      ],
+      "exclude_title": ["nurse", "physician", "pharmac", "engineer", "\\brn\\b", "\\bmd\\b"]
+    },
+    {
+      "key": "up",
+      "label": "Urban planning",
+      "weight": 16,
+      "title": ["planner", "urban planning", "city planning", "urban design", "land use", "transportation planning", "community development", "housing (policy|development|program)", "zoning", "urban policy", "resilience"],
+      "title_with_context": [
+        {"title": "policy (analyst|manager|advisor)|program (manager|director)|project manager", "context": "urban planning|land use|zoning|transit|housing|neighborhood|built environment|transportation"}
+      ],
+      "exclude_title": ["financial planner", "event planner", "demand planner", "supply planner", "media planner", "meal planner", "wedding planner", "production planner", "workforce planner", "capacity planner", "merchandise planner", "inventory planner", "sales planner", "planner/scheduler", "engineer"]
+    }
+  ],
+
+  "sector_bonus": 20,
+  "sectors": [
+    {"label": "Health", "title_or_company": ["health", "care\\b", "clinic", "medical", "hospital", "patient"], "description": ["patient", "clinical", "clinician", "provider", "payer", "health plan", "medicaid", "medicare", "ehr\\b", "care delivery", "health system", "member experience", "population health", "public health"], "min_description_hits": 3},
+    {"label": "Civic & gov tech", "title_or_company": ["government", "civic", "public sector", "federal", "digital service", "department of", "city of", "agency"], "description": ["government", "civic", "public sector", "federal", "state agenc", "municipal", "benefits delivery", "digital service", "residents", "public service", "policy"], "min_description_hits": 3},
+    {"label": "Built environment", "title_or_company": ["transit", "housing", "urban", "mobility", "infrastructure"], "description": ["transit", "housing", "urban", "mobility", "infrastructure", "climate", "built environment", "neighborhood", "land use"], "min_description_hits": 3}
+  ],
+
+  "degree_points": 6,
+  "degree_points_cap": 18,
+  "degree_tags": [
+    {"label": "MPH match", "patterns": ["public health", "epidemiolog", "population health", "health equity", "social determinants", "health outcomes", "community health", "health policy", "biostatistic", "medicaid", "medicare", "health services"], "min_hits": 2},
+    {"label": "City planning match", "patterns": ["urban planning", "city planning", "land use", "zoning", "transportation", "transit", "housing", "built environment", "neighborhood", "municipal", "\\bgis\\b", "mobility", "placemaking", "community engagement"], "min_hits": 2},
+    {"label": "Econ match", "patterns": ["economics", "economist", "econometric", "causal inference", "pricing", "cost[- ]effectiveness", "policy analysis", "regression", "quantitative", "a/b test", "experimentation", "market sizing", "unit economics"], "min_hits": 2},
+    {"label": "Coaching match", "patterns": ["coaching", "\\bcoach", "behavior change", "behaviou?ral change", "motivational interviewing", "facilitat", "mentor", "well-?being"], "min_hits": 2}
+  ],
+
+  "benefit_phrases_to_ignore": ["health insurance", "health benefits", "health, dental", "medical, dental", "healthcare benefits", "health and wellness", "mental health days", "health savings", "health care plan", "fsa", "hsa"],
+
+  "greenhouse": [
+    {"board": "oscar", "name": "Oscar Health"},
+    {"board": "zocdoc", "name": "Zocdoc"},
+    {"board": "flatironhealth", "name": "Flatiron Health"},
+    {"board": "cityblockhealth", "name": "Cityblock Health"},
+    {"board": "codeforamerica", "name": "Code for America"},
+    {"board": "navapbc", "name": "Nava PBC"},
+    {"board": "hingehealth", "name": "Hinge Health"},
+    {"board": "talkspace", "name": "Talkspace"},
+    {"board": "includedhealth", "name": "Included Health"},
+    {"board": "devotedhealth", "name": "Devoted Health"},
+    {"board": "nomihealth", "name": "Nomi Health"},
+    {"board": "springhealth66", "name": "Spring Health"}
+  ],
+  "lever": [
+    {"site": "adhocteam", "name": "Ad Hoc"},
+    {"site": "color", "name": "Color Health"}
+  ],
+  "ashby": [
+    {"org": "headway", "name": "Headway"},
+    {"org": "commure", "name": "Commure"}
+  ],
+
+  "search_keywords": [
+    "product manager health",
+    "product manager civic",
+    "product manager government",
+    "user researcher",
+    "UX researcher",
+    "public health program manager",
+    "health equity",
+    "urban planner",
+    "city planner"
+  ],
+
+  "nyc_open_data": {"enabled": true},
+
+  "saved_search_links": [
+    {"label": "LinkedIn: health product manager, NYC", "url": "https://www.linkedin.com/jobs/search/?keywords=product%20manager%20health&location=New%20York%2C%20NY&f_TPR=r86400"},
+    {"label": "LinkedIn: UX researcher, remote", "url": "https://www.linkedin.com/jobs/search/?keywords=ux%20researcher&location=United%20States&f_WT=2&f_TPR=r86400"},
+    {"label": "Indeed: product manager public health, NYC", "url": "https://www.indeed.com/jobs?q=product+manager+public+health&l=New+York%2C+NY&fromage=1"},
+    {"label": "Built In NYC: product", "url": "https://www.builtinnyc.com/jobs/product"},
+    {"label": "APA job board (planning)", "url": "https://jobs.planning.org/"},
+    {"label": "APHA public health careers", "url": "https://careers.apha.org/"}
+  ]
+}
